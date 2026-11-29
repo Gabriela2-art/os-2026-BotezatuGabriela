@@ -1,0 +1,17 @@
+Laboratory Work No. 18 - Build a User-Level Thread Switch (xv6)
+Student: Botezatu Gabriela
+Group: FAF-243
+
+Observe
+
+1. What exactly does thread_switch save and load?
+
+The thread_switch function saves 14 registers of the current thread: ra, sp, and s0-s11. It stores them in the old thread's context using sd instructions at offsets 0 to 104 from the address in a0. It then restores the same registers from the next thread's context using ld instructions, with the address in a1.
+
+The stack itself is not copied. Restoring sp selects the next thread's own stack. Caller-saved registers (t0-t6 and a0-a7) do not need to be saved by thread_switch because the compiler preserves their values when necessary across ordinary function calls.
+
+2. Why is ra the register that makes execution continue in the other thread?
+
+The ret instruction jumps to the address stored in ra. When a thread calls thread_switch, its return address is saved in its context. Restoring the next thread's ra makes ret resume that thread at its previous return point, allowing it to continue where it stopped.
+
+For a newly created thread, thread_create initializes ra with the address of the thread function and sp with the top of its own stack. Therefore, the first switch starts executing the thread function.
